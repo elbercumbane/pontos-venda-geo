@@ -8,5 +8,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::get('pontos/proximos', [PontoVendaController::class, 'proximos']);
+
 Route::apiResource('pontos', PontoVendaController::class)
     ->parameters(['pontos' => 'ponto']);

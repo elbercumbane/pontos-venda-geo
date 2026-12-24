@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePontoVendaRequest;
 use App\Http\Requests\UpdatePontoVendaRequest;
 use App\Models\PontoVenda;
+use App\Services\GeoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -24,6 +25,45 @@ class PontoVendaController extends Controller
             )
             ->orderBy('id')
             ->get();
+
+        return response()->json($pontos);
+    }
+
+    /**
+     * Display points within a radius of the given coordinates.
+     */
+    public function proximos(Request $request, GeoService $geo): JsonResponse
+    {
+        $dados = $request->validate([
+            'lat' => ['required', 'numeric'],
+            'lng' => ['required', 'numeric'],
+            'raio_km' => ['required', 'numeric', 'between:0.1,50'],
+        ]);
+
+        $lat = (float) $dados['lat'];
+        $lng = (float) $dados['lng'];
+        $raioKm = (float) $dados['raio_km'];
+        $box = $geo->boundingBox($lat, $lng, $raioKm);
+
+        $pontos = PontoVenda::query()
+            ->whereBetween('latitude', [$box['min_lat'], $box['max_lat']])
+            ->whereBetween('longitude', [$box['min_lng'], $box['max_lng']])
+            ->when(
+                $request->filled('categoria'),
+                fn ($query) => $query->where('categoria', $request->string('categoria'))
+            )
+            ->get()
+            ->map(function (PontoVenda $ponto) use ($geo, $lat, $lng) {
+                $ponto->distancia_km = round(
+                    $geo->distanciaKm($lat, $lng, $ponto->latitude, $ponto->longitude),
+                    3
+                );
+
+                return $ponto;
+            })
+            ->filter(fn (PontoVenda $ponto) => $ponto->distancia_km <= $raioKm)
+            ->sortBy('distancia_km')
+            ->values();
 
         return response()->json($pontos);
     }
