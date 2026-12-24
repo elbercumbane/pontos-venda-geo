@@ -8,17 +8,41 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  provisorio: {
+    type: Object,
+    default: null,
+  },
 })
+
+const emit = defineEmits(['clique'])
 
 const mapaEl = ref(null)
 let mapa = null
 let camadaMarcadores = null
+let marcadorProvisorio = null
 
 const coresPorCategoria = {
   mercearia: '#2f9e44',
   banca: '#f08c00',
   ambulante: '#1c7ed6',
   outro: '#868e96',
+}
+
+function criarPopup(ponto) {
+  const conteudo = document.createElement('div')
+
+  const nome = document.createElement('strong')
+  nome.textContent = ponto.nome
+
+  const categoria = document.createElement('div')
+  categoria.textContent = ponto.categoria
+
+  const bairro = document.createElement('div')
+  bairro.textContent = ponto.bairro
+
+  conteudo.append(nome, categoria, bairro)
+
+  return conteudo
 }
 
 function desenharMarcadores() {
@@ -38,11 +62,35 @@ function desenharMarcadores() {
       fillOpacity: 0.85,
       weight: 2,
     })
-      .bindPopup(
-        `<strong>${ponto.nome}</strong><br>${ponto.categoria}<br>${ponto.bairro}`
-      )
+      .bindPopup(criarPopup(ponto))
       .addTo(camadaMarcadores)
   })
+}
+
+function desenharProvisorio() {
+  if (!mapa) {
+    return
+  }
+
+  if (marcadorProvisorio) {
+    mapa.removeLayer(marcadorProvisorio)
+    marcadorProvisorio = null
+  }
+
+  if (!props.provisorio) {
+    return
+  }
+
+  marcadorProvisorio = L.circleMarker(
+    [props.provisorio.latitude, props.provisorio.longitude],
+    {
+      radius: 10,
+      color: '#c2255c',
+      fillColor: '#c2255c',
+      fillOpacity: 0.7,
+      weight: 2,
+    }
+  ).addTo(mapa)
 }
 
 onMounted(() => {
@@ -55,9 +103,18 @@ onMounted(() => {
 
   camadaMarcadores = L.layerGroup().addTo(mapa)
   desenharMarcadores()
+  desenharProvisorio()
+
+  mapa.on('click', (evento) => {
+    emit('clique', {
+      latitude: evento.latlng.lat,
+      longitude: evento.latlng.lng,
+    })
+  })
 })
 
 watch(() => props.pontos, desenharMarcadores)
+watch(() => props.provisorio, desenharProvisorio)
 </script>
 
 <template>
