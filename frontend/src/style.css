@@ -28,3 +28,12 @@ h1 {
 .mapa {
   flex: 1;
 }
+
+.estado {
+  margin: 0;
+  padding: 0 20px 12px;
+}
+
+.estado.erro {
+  color: #c92a2a;
+}
