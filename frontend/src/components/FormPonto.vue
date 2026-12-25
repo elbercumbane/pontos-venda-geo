@@ -44,6 +44,10 @@ function mensagem(campo) {
 }
 
 function enviar() {
+  if (props.aGuardar) {
+    return
+  }
+
   emit('guardar', {
     nome: form.nome,
     categoria: form.categoria,

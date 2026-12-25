@@ -22,6 +22,7 @@ const aPesquisar = ref(false)
 const erroRaio = ref('')
 const cobertura = ref([])
 const erroCobertura = ref('')
+let pedidoRaio = 0
 
 const coresPorCategoria = {
   mercearia: '#2f9e44',
@@ -53,8 +54,11 @@ async function carregarCobertura() {
 }
 
 async function pesquisarPorRaio() {
+  const pedido = ++pedidoRaio
+
   if (!modoRaio.value || !armazem.value) {
     pontosRaio.value = []
+    aPesquisar.value = false
     return
   }
 
@@ -62,17 +66,29 @@ async function pesquisarPorRaio() {
   erroRaio.value = ''
 
   try {
-    pontosRaio.value = await listarProximos({
+    const resultado = await listarProximos({
       lat: armazem.value.latitude,
       lng: armazem.value.longitude,
       raioKm: raioKm.value,
       categoria: categoria.value,
     })
+
+    if (pedido !== pedidoRaio) {
+      return
+    }
+
+    pontosRaio.value = resultado
   } catch (e) {
+    if (pedido !== pedidoRaio) {
+      return
+    }
+
     pontosRaio.value = []
     erroRaio.value = e.message || 'Não foi possível pesquisar pontos por raio.'
   } finally {
-    aPesquisar.value = false
+    if (pedido === pedidoRaio) {
+      aPesquisar.value = false
+    }
   }
 }
 
@@ -114,6 +130,10 @@ function fecharFormulario() {
 }
 
 async function guardarPonto(dados) {
+  if (aGuardar.value) {
+    return
+  }
+
   aGuardar.value = true
   errosForm.value = {}
   erroGuardar.value = ''
@@ -217,6 +237,8 @@ onMounted(carregarCobertura)
       <section v-if="modoRaio" class="painel">
         <h2>Pontos no raio</h2>
         <p v-if="!armazem">Clica no mapa para escolher o armazém.</p>
+        <p v-else-if="aPesquisar">A pesquisar...</p>
+        <p v-else-if="erroRaio">{{ erroRaio }}</p>
         <p v-else-if="pontosVisiveis.length === 0">Nenhum ponto neste raio.</p>
         <ol v-else>
           <li v-for="ponto in pontosVisiveis" :key="ponto.id">

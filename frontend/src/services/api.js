@@ -1,12 +1,42 @@
-export async function listarPontos() {
-  const resposta = await fetch('/api/pontos', {
-    headers: {
-      Accept: 'application/json',
-    },
-  })
+const MENSAGEM_SERVIDOR =
+  'Não foi possível contactar o servidor. Confirma que o backend está ligado.'
 
-  if (!resposta.ok) {
-    throw new Error('Não foi possível carregar os pontos de venda.')
+async function pedir(url, opcoes = {}) {
+  let resposta
+
+  try {
+    resposta = await fetch(url, {
+      ...opcoes,
+      headers: {
+        Accept: 'application/json',
+        ...(opcoes.headers || {}),
+      },
+    })
+  } catch {
+    throw new Error(MENSAGEM_SERVIDOR)
+  }
+
+  return resposta
+}
+
+function servidorIndisponivel(resposta) {
+  if ([502, 503, 504].includes(resposta.status)) {
+    return true
+  }
+
+  const tipo = resposta.headers.get('content-type') || ''
+  return !resposta.ok && !tipo.includes('application/json')
+}
+
+export async function listarPontos() {
+  const resposta = await pedir('/api/pontos')
+
+  if (servidorIndisponivel(resposta) || !resposta.ok) {
+    throw new Error(
+      servidorIndisponivel(resposta)
+        ? MENSAGEM_SERVIDOR
+        : 'Não foi possível carregar os pontos de venda.'
+    )
   }
 
   return resposta.json()
@@ -23,38 +53,37 @@ export async function listarProximos({ lat, lng, raioKm, categoria }) {
     params.set('categoria', categoria)
   }
 
-  const resposta = await fetch(`/api/pontos/proximos?${params}`, {
-    headers: {
-      Accept: 'application/json',
-    },
-  })
+  const resposta = await pedir(`/api/pontos/proximos?${params}`)
 
-  if (!resposta.ok) {
-    throw new Error('Não foi possível pesquisar pontos por raio.')
+  if (servidorIndisponivel(resposta) || !resposta.ok) {
+    throw new Error(
+      servidorIndisponivel(resposta)
+        ? MENSAGEM_SERVIDOR
+        : 'Não foi possível pesquisar pontos por raio.'
+    )
   }
 
   return resposta.json()
 }
 
 export async function listarCobertura() {
-  const resposta = await fetch('/api/cobertura', {
-    headers: {
-      Accept: 'application/json',
-    },
-  })
+  const resposta = await pedir('/api/cobertura')
 
-  if (!resposta.ok) {
-    throw new Error('Não foi possível carregar a cobertura por bairro.')
+  if (servidorIndisponivel(resposta) || !resposta.ok) {
+    throw new Error(
+      servidorIndisponivel(resposta)
+        ? MENSAGEM_SERVIDOR
+        : 'Não foi possível carregar a cobertura por bairro.'
+    )
   }
 
   return resposta.json()
 }
 
 export async function criarPonto(dados) {
-  const resposta = await fetch('/api/pontos', {
+  const resposta = await pedir('/api/pontos', {
     method: 'POST',
     headers: {
-      Accept: 'application/json',
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(dados),
@@ -69,8 +98,12 @@ export async function criarPonto(dados) {
     throw erro
   }
 
-  if (!resposta.ok) {
-    throw new Error('Não foi possível guardar o ponto de venda.')
+  if (servidorIndisponivel(resposta) || !resposta.ok) {
+    throw new Error(
+      servidorIndisponivel(resposta)
+        ? MENSAGEM_SERVIDOR
+        : 'Não foi possível guardar o ponto de venda.'
+    )
   }
 
   return corpo
