@@ -9,6 +9,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::get('pontos/proximos', [PontoVendaController::class, 'proximos']);
+Route::post('pontos/importar', [PontoVendaController::class, 'importar']);
 
 Route::apiResource('pontos', PontoVendaController::class)
     ->parameters(['pontos' => 'ponto']);

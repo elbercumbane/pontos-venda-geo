@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ImportarPontosRequest;
 use App\Http\Requests\StorePontoVendaRequest;
 use App\Http\Requests\UpdatePontoVendaRequest;
 use App\Models\PontoVenda;
 use App\Services\GeoService;
+use App\Services\ImportacaoPontosService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -66,6 +68,16 @@ class PontoVendaController extends Controller
             ->values();
 
         return response()->json($pontos);
+    }
+
+    /**
+     * Import points from a JSON payload.
+     */
+    public function importar(ImportarPontosRequest $request, ImportacaoPontosService $importacao): JsonResponse
+    {
+        return response()->json(
+            $importacao->importar($request->validated('pontos'))
+        );
     }
 
     /**

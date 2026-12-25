@@ -1,0 +1,31 @@
+nome,categoria,bairro,contacto,latitude,longitude
+  Mercearia   do Jardim  ,MERCEARIA,Baixa,841100001,-25.9661,32.5701
+Banca da Munhuana,banca,Munhuana,,"-25,9640","32,5680"
+Ambulante da Malanga,ambulante,Malanga,841100003,32.5712,-25.9588
+Quiosque da Polana,outro,Polana,841100004,-25.9610,32.5910
+Mercearia Fora,mercearia,Matola,,-26.2000,32.5700
+,banca,Baixa,841100006,-25.9700,32.5720
+Banca Sem Categoria,,Xipamanine,,-25.9450,32.5570
+Ambulante Categoria Errada,mercearya,Maxaquene,,-25.9390,32.5800
+Mercearia Sem Bairro,mercearia,,, -25.9550,32.5750
+Banca Contacto Longo,banca,Hulene,841100010999999999999999999999,-25.9130,32.5870
+Quiosque Costa,outro,Costa do Sol,841100011,-25.9190,32.6300
+Mercearia do Jardim,mercearia,Baixa,841100001,-25.96612,32.57012
+Banca Alto Mae,Banca,Alto Maé,841100013,-25.9575,32.5655
+Ambulante Coop,ambulante,Coop,,-25.9490,32.5730
+Mercearia Mafalala,mercearia,Mafalala,841100015,-25.9510,32.5610
+Banca Trocada Longe,banca,Baixa,,32.9000,-25.9600
+Quiosque Sem Coordenadas,outro,Polana,841100017,,
+Mercearia Virgula,mercearia,Sommerschield,841100018,"-25,9540","32,5960"
+Ambulante Espacos,  AMBULANTE  ,  Chamanculo  ,841100019,-25.9470,32.5520
+Banca Duplicada Pedido,banca,Baixa,,-25.9688,32.5744
+Banca Duplicada Pedido,banca,Baixa,,-25.96881,32.57441
+Mercearia Aeroporto,mercearia,Aeroporto,841100022,-25.9250,32.5750
+Quiosque Categoria Maiuscula,OUTRO,Polana,,-25.9605,32.5888
+Banca Longitude Fora,banca,Baixa,,-25.9690,32.9000
+Ambulante Latitude Vazia,ambulante,Baixa,841100025,,32.5730
+Mercearia Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo Nome Longo,mercearia,Baixa,,-25.9695,32.5725
+Quiosque Xipamanine,outro,Xipamanine,841100027,-25.9435,32.5555
+Banca Trocada Valida,banca,Malhangalene,,32.5830,-25.9525
+Mercearia Jardim Longe,mercearia,Baixa,,-25.9800,32.5900
+Ambulante Final,ambulante,Hulene,841100030,-25.9140,32.5850
