@@ -12,6 +12,14 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  armazem: {
+    type: Object,
+    default: null,
+  },
+  raioKm: {
+    type: Number,
+    default: null,
+  },
 })
 
 const emit = defineEmits(['clique'])
@@ -20,6 +28,7 @@ const mapaEl = ref(null)
 let mapa = null
 let camadaMarcadores = null
 let marcadorProvisorio = null
+let circuloRaio = null
 
 const coresPorCategoria = {
   mercearia: '#2f9e44',
@@ -41,6 +50,12 @@ function criarPopup(ponto) {
   bairro.textContent = ponto.bairro
 
   conteudo.append(nome, categoria, bairro)
+
+  if (ponto.distancia_km !== undefined) {
+    const distancia = document.createElement('div')
+    distancia.textContent = `${ponto.distancia_km} km`
+    conteudo.append(distancia)
+  }
 
   return conteudo
 }
@@ -93,6 +108,29 @@ function desenharProvisorio() {
   ).addTo(mapa)
 }
 
+function desenharRaio() {
+  if (!mapa) {
+    return
+  }
+
+  if (circuloRaio) {
+    mapa.removeLayer(circuloRaio)
+    circuloRaio = null
+  }
+
+  if (!props.armazem || !props.raioKm) {
+    return
+  }
+
+  circuloRaio = L.circle([props.armazem.latitude, props.armazem.longitude], {
+    radius: props.raioKm * 1000,
+    color: '#c2255c',
+    fillColor: '#c2255c',
+    fillOpacity: 0.08,
+    weight: 2,
+  }).addTo(mapa)
+}
+
 onMounted(() => {
   mapa = L.map(mapaEl.value).setView([-25.9692, 32.5732], 12)
 
@@ -104,6 +142,7 @@ onMounted(() => {
   camadaMarcadores = L.layerGroup().addTo(mapa)
   desenharMarcadores()
   desenharProvisorio()
+  desenharRaio()
 
   mapa.on('click', (evento) => {
     emit('clique', {
@@ -111,10 +150,16 @@ onMounted(() => {
       longitude: evento.latlng.lng,
     })
   })
+
+  setTimeout(() => mapa.invalidateSize(), 0)
 })
 
 watch(() => props.pontos, desenharMarcadores)
 watch(() => props.provisorio, desenharProvisorio)
+watch(
+  () => `${props.armazem?.latitude},${props.armazem?.longitude},${props.raioKm}`,
+  desenharRaio
+)
 </script>
 
 <template>
@@ -125,6 +170,6 @@ watch(() => props.provisorio, desenharProvisorio)
 .mapa {
   width: 100%;
   height: 100%;
-  min-height: 480px;
+  min-height: 320px;
 }
 </style>

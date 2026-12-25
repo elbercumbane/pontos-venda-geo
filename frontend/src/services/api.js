@@ -12,6 +12,44 @@ export async function listarPontos() {
   return resposta.json()
 }
 
+export async function listarProximos({ lat, lng, raioKm, categoria }) {
+  const params = new URLSearchParams({
+    lat: String(lat),
+    lng: String(lng),
+    raio_km: String(raioKm),
+  })
+
+  if (categoria) {
+    params.set('categoria', categoria)
+  }
+
+  const resposta = await fetch(`/api/pontos/proximos?${params}`, {
+    headers: {
+      Accept: 'application/json',
+    },
+  })
+
+  if (!resposta.ok) {
+    throw new Error('Não foi possível pesquisar pontos por raio.')
+  }
+
+  return resposta.json()
+}
+
+export async function listarCobertura() {
+  const resposta = await fetch('/api/cobertura', {
+    headers: {
+      Accept: 'application/json',
+    },
+  })
+
+  if (!resposta.ok) {
+    throw new Error('Não foi possível carregar a cobertura por bairro.')
+  }
+
+  return resposta.json()
+}
+
 export async function criarPonto(dados) {
   const resposta = await fetch('/api/pontos', {
     method: 'POST',

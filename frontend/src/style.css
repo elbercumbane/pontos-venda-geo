@@ -20,13 +20,9 @@ body {
 
 h1 {
   margin: 0;
-  padding: 16px 20px;
+  padding: 16px 20px 8px;
   font-size: 1.5rem;
   font-weight: 600;
-}
-
-.mapa {
-  flex: 1;
 }
 
 .estado {
@@ -34,6 +30,137 @@ h1 {
   padding: 0 20px 12px;
 }
 
-.estado.erro {
+.estado.erro,
+.erro {
   color: #c92a2a;
+}
+
+.controlos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+  padding: 0 20px 12px;
+}
+
+.controlos label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.controlos select,
+.controlos button {
+  font: inherit;
+}
+
+.controlos select {
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+}
+
+.accoes {
+  display: flex;
+  gap: 8px;
+}
+
+.controlos button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #1c7ed6;
+  color: #fff;
+  cursor: pointer;
+}
+
+.controlos button.secundario {
+  background: #e5e1d8;
+  color: #1f2933;
+}
+
+.controlos button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bola {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.conteudo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  min-height: 0;
+}
+
+.mapa {
+  min-height: 320px;
+}
+
+.paineis {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  overflow: auto;
+  background: #fff;
+  border-left: 1px solid #e5e1d8;
+}
+
+.painel h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.painel ul,
+.painel ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 800px) {
+  h1 {
+    font-size: 1.25rem;
+    padding: 12px 12px 6px;
+  }
+
+  .estado,
+  .controlos {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .paineis {
+    border-left: 0;
+    border-top: 1px solid #e5e1d8;
+  }
+
+  .mapa {
+    min-height: 280px;
+    height: 50svh;
+  }
 }

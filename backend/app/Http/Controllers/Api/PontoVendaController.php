@@ -71,6 +71,25 @@ class PontoVendaController extends Controller
     }
 
     /**
+     * Count points grouped by neighbourhood.
+     */
+    public function cobertura(): JsonResponse
+    {
+        $cobertura = PontoVenda::query()
+            ->selectRaw('bairro, count(*) as total')
+            ->groupBy('bairro')
+            ->orderByDesc('total')
+            ->orderBy('bairro')
+            ->get()
+            ->map(fn (PontoVenda $ponto) => [
+                'bairro' => $ponto->bairro,
+                'total' => (int) $ponto->total,
+            ]);
+
+        return response()->json($cobertura);
+    }
+
+    /**
      * Import points from a JSON payload.
      */
     public function importar(ImportarPontosRequest $request, ImportacaoPontosService $importacao): JsonResponse
